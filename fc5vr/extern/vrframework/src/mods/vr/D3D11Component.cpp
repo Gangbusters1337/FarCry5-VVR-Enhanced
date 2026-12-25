@@ -536,7 +536,8 @@ vr::EVRCompositorError D3D11Component::on_frame(VR* vr) {
                 hud_layer.subImage.imageRect.extent = {(int32_t)sc.width, (int32_t)sc.height};
                 hud_layer.pose.orientation = {0.0f, 0.0f, 0.0f, 1.0f};
                 hud_layer.pose.position = {0.0f, vr->m_fc5_hud_height, -vr->m_fc5_hud_distance};
-                if (sc.handle != XR_NULL_HANDLE && hud_layer.size.width > 0.0f) {
+                // A skipped or failed first copy leaves no released image to submit.
+                if (sc.handle != XR_NULL_HANDLE && hud_layer.size.width > 0.0f && m_openxr.ever_acquired(hud_index)) {
                     quad_layers.push_back((XrCompositionLayerBaseHeader*)&hud_layer);
                     VR::s_fc5_hud_submits++;
                     static int hud_logs = 0;
@@ -988,7 +989,7 @@ std::optional<std::string> D3D11Component::OpenXR::create_swapchains() {
         uint32_t image_count{};
         auto result = xrEnumerateSwapchainImages(swapchain.handle, 0, &image_count, nullptr);
 
-        if (result != XR_SUCCESS) {
+        if (result != XR_SUCCESS || image_count == 0) {
             spdlog::error("[VR] Failed to enumerate swapchain images.");
             return "Failed to enumerate swapchain images.";
         }
@@ -1074,7 +1075,9 @@ void D3D11Component::OpenXR::destroy_swapchains() {
             }
         }
         ctx.textures.clear();
-        VR::get()->m_openxr->swapchains[ctx.swapchain_index] = {};
+        // Unused depth slots and partially created contexts have index -1.
+        // Clear the same array element we inspected and destroyed above.
+        VR::get()->m_openxr->swapchains[i] = {};
     }
 
     this->contexts.clear();

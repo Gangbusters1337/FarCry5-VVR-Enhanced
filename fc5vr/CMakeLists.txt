@@ -56,6 +56,10 @@ file(
 
 add_library(${PROJECT_NAME} SHARED ${headers} ${sources})
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+# [FCVVR-ENHANCED] src/*.cpp above includes the three modules. The static
+# framework forwards window and XR lifecycle events into the same DLL.
+target_include_directories(vr_framework PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/FarCry5")
+target_link_libraries(${PROJECT_NAME} PRIVATE shell32 ole32)
 
 # fc5vr_build.h: git hash, dirty flag, branch and build time for the log's "[Boot] mod build" line and crash reports.
 add_custom_target(fc5vr_buildinfo

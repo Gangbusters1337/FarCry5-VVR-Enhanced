@@ -1,4 +1,20 @@
-fc5vr/build/
-launcher/out/
-deps/ngx/*
-!deps/ngx/PUT_DLSS_SDK_HERE.txt
+# Native and launcher builds
+/fc5vr/build/
+/fc5vr/artifact/
+/launcher/out/
+/launcher-enhanced/FC5VR.exe
+/launcher-enhanced/internal/
+/launcher-enhanced/obj/
+/dist/
+
+# Local NVIDIA SDK
+/deps/ngx/*
+!/deps/ngx/PUT_DLSS_SDK_HERE.txt
+
+# Workspace notes and diagnostics
+AGENTS.md
+TASKS.md
+astra_phase2e_summary.md
+*.pdb
+*.dmp
+*.log

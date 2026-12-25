@@ -7,9 +7,6 @@
 name: Build
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*', 'alpha_*', 'beta_*']
   workflow_dispatch:
     inputs:
       release:
